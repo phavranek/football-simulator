@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administrační Panel | Fotbalový Simulátor</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            /* Stejné gradientní pozadí jako na hlavní stránce */
+            @apply bg-gradient-to-br from-green-500 to-blue-600 min-h-screen flex items-center justify-center p-4;
+        }
+        .container {
+            /* Světlý kontejner s výrazným stínem, podobně jako na hlavní stránce */
+            @apply max-w-4xl mx-auto p-8 bg-white rounded-2xl shadow-2xl mt-10 text-gray-900;
+        }
+        .section-title {
+            /* Výraznější nadpis, tmavá barva, jemnější spodní linka */
+            @apply text-3xl font-extrabold mb-6 text-gray-900 border-b border-gray-200 pb-3;
+        }
+        .input-group {
+            @apply mb-5;
+        }
+        .input-group label {
+            /* Tmavší text pro popisky inputů */
+            @apply block text-sm font-medium text-gray-700 mb-2;
+        }
+        .input-group input, .input-group select {
+            /* Světlé inputy s tmavým textem a placeholderem */
+            @apply mt-1 block w-full p-3 border border-gray-300 rounded-lg shadow-sm bg-gray-50 text-gray-900 placeholder-gray-500 focus:ring-blue-500 focus:border-blue-500;
+        }
+        .btn {
+            /* Zachování výrazných tlačítek s animací */
+            @apply px-6 py-3 rounded-lg font-bold text-white transition-all duration-300 transform hover:scale-105 shadow-md;
+        }
+        .btn-primary {
+            @apply bg-blue-600 hover:bg-blue-700 focus:ring-blue-500;
+        }
+        .btn-danger {
+            @apply bg-red-600 hover:bg-red-700 focus:ring-red-500;
+        }
+        .btn-edit {
+            @apply bg-yellow-500 hover:bg-yellow-600 focus:ring-yellow-400;
+        }
+        .list-item {
+            /* Světlejší položky seznamu s jemným ohraničením */
+            @apply flex justify-between items-center p-4 border-b border-gray-200 last:border-b-0 bg-gray-50 rounded-md mb-2 text-gray-800;
+        }
+        .list-item:hover {
+            /* Jemný efekt při najetí myší */
+            @apply bg-gray-100;
+        }
+        .message-box {
+            /* Stylovaný message box pro světlé téma */
+            @apply fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white p-8 rounded-xl shadow-2xl border border-gray-300 z-50;
+            @apply text-center text-gray-900;
+            min-width: 350px;
+        }
+        .message-box button {
+            @apply mt-6 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-bold transition-colors duration-200;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Tlačítko pro návrat na hlavní stránku -->
+        <div class="mb-8 text-left">
+            <a href="index.html" class="btn bg-gray-600 hover:bg-gray-700">
+                &larr; Zpět na hlavní stránku
+            </a>
+        </div>
+
+        <h1 class="text-4xl font-extrabold text-center mb-8 text-gray-900">Administrační Panel</h1>
+        <p class="text-center text-md text-gray-600 mb-8">
+            Uživatel ID: <span id="userIdDisplay" class="font-mono text-blue-700">Načítání...</span>
+        </p>
+
+        <!-- Sekce pro LIGY -->
+        <div class="mb-10 p-6 bg-gray-50 rounded-xl shadow-inner border border-gray-200">
+            <h2 class="section-title">Správa Lig</h2>
+            <div class="input-group">
+                <label for="leagueName">Název Ligy:</label>
+                <input type="text" id="leagueName" placeholder="Zadejte název ligy">
+            </div>
+            <button id="addLeagueBtn" class="btn btn-primary w-full">Přidat Ligu</button>
+            <div id="leaguesList" class="mt-6 border border-gray-200 rounded-lg divide-y divide-gray-200">
+                <!-- Seznam lig se načte zde -->
+            </div>
+        </div>
+
+        <!-- Sekce pro TÝMY -->
+        <div class="mb-10 p-6 bg-gray-50 rounded-xl shadow-inner border border-gray-200">
+            <h2 class="section-title">Správa Týmů</h2>
+            <div class="input-group">
+                <label for="teamName">Název Týmu:</label>
+                <input type="text" id="teamName" placeholder="Zadejte název týmu">
+            </div>
+            <div class="input-group">
+                <label for="teamLeague">Liga:</label>
+                <select id="teamLeague" class="w-full"></select>
+            </div>
+            <button id="addTeamBtn" class="btn btn-primary w-full">Přidat Tým</button>
+            <div id="teamsList" class="mt-6 border border-gray-200 rounded-lg divide-y divide-gray-200">
+                <!-- Seznam týmů se načte zde -->
+            </div>
+        </div>
+
+        <!-- Sekce pro HRÁČE -->
+        <div class="mb-10 p-6 bg-gray-50 rounded-xl shadow-inner border border-gray-200">
+            <h2 class="section-title">Správa Hráčů</h2>
+            <div class="input-group">
+                <label for="playerName">Jméno Hráče:</label>
+                <input type="text" id="playerName" placeholder="Zadejte jméno hráče">
+            </div>
+            <div class="input-group">
+                <label for="playerTeam">Tým:</label>
+                <select id="playerTeam" class="w-full"></select>
+            </div>
+            <button id="addPlayerBtn" class="btn btn-primary w-full">Přidat Hráče</button>
+            <div id="playersList" class="mt-6 border border-gray-200 rounded-lg divide-y divide-gray-200">
+                <!-- Seznam hráčů se načte zde -->
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        // Importy z Firebase SDK
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, addDoc, setDoc, updateDoc, deleteDoc, onSnapshot, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Globální proměnné pro Firebase a Firestore
+        let app;
+        let db;
+        let auth;
+        let userId;
+        let isAuthReady = false;
+        let appId; // Deklarace appId jako globální proměnné
+
+        // Funkce pro zobrazení zprávy místo alert()
+        function showMessage(message) {
+            const messageBox = document.createElement('div');
+            messageBox.className = 'message-box';
+            messageBox.innerHTML = `
+                <p>${message}</p>
+                <button id="closeMessageBox">OK</button>
+            `;
+            document.body.appendChild(messageBox);
+
+            document.getElementById('closeMessageBox').onclick = () => {
+                document.body.removeChild(messageBox);
+            };
+        }
+
+        // Inicializace Firebase
+        const initializeFirebase = async () => {
+            try {
+                // Přístup ke globálním proměnným poskytnutým prostředím Canvas
+                appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id'; // Přiřazení hodnoty globální proměnné
+                const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {};
+
+                if (Object.keys(firebaseConfig).length === 0) {
+                    console.error("Firebase config není k dispozici. Ujistěte se, že je aplikace spuštěna v prostředí Canvas.");
+                    showMessage("Chyba: Firebase konfigurace není k dispozici. Simulátor nebude fungovat správně.");
+                    return;
+                }
+
+                app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+
+                // Autentizace uživatele
+                onAuthStateChanged(auth, async (user) => {
+                    if (user) {
+                        userId = user.uid;
+                        document.getElementById('userIdDisplay').textContent = userId;
+                        isAuthReady = true;
+                        console.log("Uživatel přihlášen:", userId);
+                        // Jakmile je autentizace hotová, načti data
+                        loadLeagues();
+                        loadTeams();
+                        loadPlayers();
+                    } else {
+                        // Pokud není __initial_auth_token, přihlas se anonymně
+                        if (typeof __initial_auth_token !== 'undefined') {
+                            try {
+                                await signInWithCustomToken(auth, __initial_auth_token);
+                            } catch (error) {
+                                console.error("Chyba při přihlašování s vlastním tokenem:", error);
+                                showMessage("Chyba při přihlašování. Zkuste to prosím znovu.");
+                                await signInAnonymously(auth); // Fallback na anonymní přihlášení
+                            }
+                        } else {
+                            // Použij crypto.randomUUID() pro neautentizované uživatele
+                            userId = crypto.randomUUID();
+                            document.getElementById('userIdDisplay').textContent = userId + " (Anonymní)";
+                            isAuthReady = true;
+                            console.log("Anonymní uživatel:", userId);
+                            // Načti data i pro anonymního uživatele
+                            loadLeagues();
+                            loadTeams();
+                            loadPlayers();
+                        }
+                    }
+                });
+
+            } catch (error) {
+                console.error("Chyba při inicializaci Firebase:", error);
+                showMessage("Chyba při inicializaci Firebase. Zkontrolujte konzoli pro detaily.");
+            }
+        };
+
+        // Funkce pro získání cesty ke kolekci (privátní data)
+        const getCollectionPath = (collectionName) => {
+            return `artifacts/${appId}/users/${userId}/${collectionName}`;
+        };
+
+        // --- Správa Lig ---
+        const leagueNameInput = document.getElementById('leagueName');
+        const addLeagueBtn = document.getElementById('addLeagueBtn');
+        const leaguesListDiv = document.getElementById('leaguesList');
+        const teamLeagueSelect = document.getElementById('teamLeague');
+
+        addLeagueBtn.addEventListener('click', async () => {
+            if (!isAuthReady) { showMessage("Čekám na autentizaci..."); return; }
+            const name = leagueNameInput.value.trim();
+            if (name) {
+                try {
+                    await addDoc(collection(db, getCollectionPath('leagues')), { name: name });
+                    leagueNameInput.value = '';
+                } catch (e) {
+                    console.error("Chyba při přidávání ligy: ", e);
+                    showMessage("Chyba při přidávání ligy.");
+                }
+            } else {
+                showMessage("Název ligy nesmí být prázdný.");
+            }
+        });
+
+        const loadLeagues = () => {
+            if (!isAuthReady) return;
+            onSnapshot(collection(db, getCollectionPath('leagues')), (snapshot) => {
+                leaguesListDiv.innerHTML = '';
+                teamLeagueSelect.innerHTML = '<option value="">Vyberte ligu</option>'; // Reset select box
+                snapshot.forEach((doc) => {
+                    const league = { id: doc.id, ...doc.data() };
+                    renderLeague(league);
+
+                    // Přidání do select boxu pro týmy
+                    const option = document.createElement('option');
+                    option.value = league.id;
+                    option.textContent = league.name;
+                    teamLeagueSelect.appendChild(option);
+                });
+            }, (error) => {
+                console.error("Chyba při načítání lig:", error);
+                showMessage("Chyba při načítání lig.");
+            });
+        };
+
+        const renderLeague = (league) => {
+            const div = document.createElement('div');
+            div.className = 'list-item';
+            div.innerHTML = `
+                <span class="text-gray-900">${league.name}</span>
+                <div>
+                    <button data-id="${league.id}" data-name="${league.name}" class="btn btn-edit text-sm mr-2">Upravit</button>
+                    <button data-id="${league.id}" class="btn btn-danger text-sm">Smazat</button>
+                </div>
+            `;
+            leaguesListDiv.appendChild(div);
+
+            div.querySelector('.btn-edit').addEventListener('click', async (e) => {
+                const id = e.target.dataset.id;
+                const currentName = e.target.dataset.name;
+                const newName = prompt("Upravte název ligy:", currentName); // Používáme prompt pro jednoduchost
+                if (newName && newName.trim() !== currentName) {
+                    try {
+                        await updateDoc(doc(db, getCollectionPath('leagues'), id), { name: newName.trim() });
+                    } catch (e) {
+                        console.error("Chyba při aktualizaci ligy: ", e);
+                        showMessage("Chyba při aktualizaci ligy.");
+                    }
+                } else if (newName !== null && newName.trim() === '') {
+                     showMessage("Název ligy nesmí být prázdný.");
+                }
+            });
+
+            div.querySelector('.btn-danger').addEventListener('click', async (e) => {
+                const id = e.target.dataset.id;
+                if (confirm("Opravdu chcete smazat tuto ligu?")) { // Používáme confirm pro jednoduchost
+                    try {
+                        await deleteDoc(doc(db, getCollectionPath('leagues'), id));
+                    } catch (e) {
+                        console.error("Chyba při mazání ligy: ", e);
+                        showMessage("Chyba při mazání ligy.");
+                    }
+                }
+            });
+        };
+
+        // --- Správa Týmů ---
+        const teamNameInput = document.getElementById('teamName');
+        const addTeamBtn = document.getElementById('addTeamBtn');
+        const teamsListDiv = document.getElementById('teamsList');
+        const playerTeamSelect = document.getElementById('playerTeam');
+
+        addTeamBtn.addEventListener('click', async () => {
+            if (!isAuthReady) { showMessage("Čekám na autentizaci..."); return; }
+            const name = teamNameInput.value.trim();
+            const leagueId = teamLeagueSelect.value;
+            if (name && leagueId) {
+                try {
+                    await addDoc(collection(db, getCollectionPath('teams')), { name: name, leagueId: leagueId });
+                    teamNameInput.value = '';
+                    teamLeagueSelect.value = '';
+                } catch (e) {
+                    console.error("Chyba při přidávání týmu: ", e);
+                    showMessage("Chyba při přidávání týmu.");
+                }
+            } else {
+                showMessage("Název týmu a liga nesmí být prázdné.");
+            }
+        });
+
+        const loadTeams = () => {
+            if (!isAuthReady) return;
+            onSnapshot(collection(db, getCollectionPath('teams')), async (snapshot) => {
+                teamsListDiv.innerHTML = '';
+                playerTeamSelect.innerHTML = '<option value="">Vyberte tým</option>'; // Reset select box
+                const leaguesMap = new Map();
+                // Načti názvy lig pro zobrazení
+                const leagueDocs = await getDocs(collection(db, getCollectionPath('leagues')));
+                leagueDocs.forEach(doc => leaguesMap.set(doc.id, doc.data().name));
+
+                snapshot.forEach((doc) => {
+                    const team = { id: doc.id, ...doc.data() };
+                    renderTeam(team, leaguesMap.get(team.leagueId) || 'Neznámá liga');
+
+                    // Přidání do select boxu pro hráče
+                    const option = document.createElement('option');
+                    option.value = team.id;
+                    option.textContent = team.name;
+                    playerTeamSelect.appendChild(option);
+                });
+            }, (error) => {
+                console.error("Chyba při načítání týmů:", error);
+                showMessage("Chyba při načítání týmů.");
+            });
+        };
+
+        const renderTeam = (team, leagueName) => {
+            const div = document.createElement('div');
+            div.className = 'list-item';
+            div.innerHTML = `
+                <span class="text-gray-900">${team.name} <span class="text-gray-600">(${leagueName})</span></span>
+                <div>
+                    <button data-id="${team.id}" data-name="${team.name}" data-league-id="${team.leagueId}" class="btn btn-edit text-sm mr-2">Upravit</button>
+                    <button data-id="${team.id}" class="btn btn-danger text-sm">Smazat</button>
+                </div>
+            `;
+            teamsListDiv.appendChild(div);
+
+            div.querySelector('.btn-edit').addEventListener('click', async (e) => {
+                const id = e.target.dataset.id;
+                const currentName = e.target.dataset.name;
+                const currentLeagueId = e.target.dataset.leagueId;
+
+                const newName = prompt("Upravte název týmu:", currentName);
+                if (newName && newName.trim() !== currentName) {
+                    try {
+                        await updateDoc(doc(db, getCollectionPath('teams'), id), { name: newName.trim() });
+                    } catch (e) {
+                        console.error("Chyba při aktualizaci týmu: ", e);
+                        showMessage("Chyba při aktualizaci týmu.");
+                    }
+                } else if (newName !== null && newName.trim() === '') {
+                     showMessage("Název týmu nesmí být prázdný.");
+                }
+            });
+
+            div.querySelector('.btn-danger').addEventListener('click', async (e) => {
+                const id = e.target.dataset.id;
+                if (confirm("Opravdu chcete smazat tento tým?")) {
+                    try {
+                        await deleteDoc(doc(db, getCollectionPath('teams'), id));
+                    } catch (e) {
+                        console.error("Chyba při mazání týmu: ", e);
+                        showMessage("Chyba při mazání týmu.");
+                    }
+                }
+            });
+        };
+
+        // --- Správa Hráčů ---
+        const playerNameInput = document.getElementById('playerName');
+        const addPlayerBtn = document.getElementById('addPlayerBtn');
+        const playersListDiv = document.getElementById('playersList');
+
+        addPlayerBtn.addEventListener('click', async () => {
+            if (!isAuthReady) { showMessage("Čekám na autentizaci..."); return; }
+            const name = playerNameInput.value.trim();
+            const teamId = playerTeamSelect.value;
+            if (name && teamId) {
+                try {
+                    await addDoc(collection(db, getCollectionPath('players')), { name: name, teamId: teamId });
+                    playerNameInput.value = '';
+                    playerTeamSelect.value = '';
+                } catch (e) {
+                    console.error("Chyba při přidávání hráče: ", e);
+                    showMessage("Chyba při přidávání hráče.");
+                }
+            } else {
+                showMessage("Jméno hráče a tým nesmí být prázdné.");
+            }
+        });
+
+        const loadPlayers = () => {
+            if (!isAuthReady) return;
+            onSnapshot(collection(db, getCollectionPath('players')), async (snapshot) => {
+                playersListDiv.innerHTML = '';
+                const teamsMap = new Map();
+                // Načti názvy týmů pro zobrazení
+                const teamDocs = await getDocs(collection(db, getCollectionPath('teams')));
+                teamDocs.forEach(doc => teamsMap.set(doc.id, doc.data().name));
+
+                snapshot.forEach((doc) => {
+                    const player = { id: doc.id, ...doc.data() };
+                    renderPlayer(player, teamsMap.get(player.teamId) || 'Neznámý tým');
+                });
+            }, (error) => {
+                console.error("Chyba při načítání hráčů:", error);
+                showMessage("Chyba při načítání hráčů.");
+            });
+        };
+
+        const renderPlayer = (player, teamName) => {
+            const div = document.createElement('div');
+            div.className = 'list-item';
+            div.innerHTML = `
+                <span class="text-gray-900">${player.name} <span class="text-gray-600">(${teamName})</span></span>
+                <div>
+                    <button data-id="${player.id}" data-name="${player.name}" data-team-id="${player.teamId}" class="btn btn-edit text-sm mr-2">Upravit</button>
+                    <button data-id="${player.id}" class="btn btn-danger text-sm">Smazat</button>
+                </div>
+            `;
+            playersListDiv.appendChild(div);
+
+            div.querySelector('.btn-edit').addEventListener('click', async (e) => {
+                const id = e.target.dataset.id;
+                const currentName = e.target.dataset.name;
+                const currentTeamId = e.target.dataset.teamId;
+
+                const newName = prompt("Upravte jméno hráče:", currentName);
+                if (newName && newName.trim() !== currentName) {
+                    try {
+                        await updateDoc(doc(db, getCollectionPath('players'), id), { name: newName.trim() });
+                    } catch (e) {
+                        console.error("Chyba při aktualizaci hráče: ", e);
+                        showMessage("Chyba při aktualizaci hráče.");
+                    }
+                } else if (newName !== null && newName.trim() === '') {
+                     showMessage("Jméno hráče nesmí být prázdné.");
+                }
+            });
+
+            div.querySelector('.btn-danger').addEventListener('click', async (e) => {
+                const id = e.target.dataset.id;
+                if (confirm("Opravdu chcete smazat tohoto hráče?")) {
+                    try {
+                        await deleteDoc(doc(db, getCollectionPath('players'), id));
+                    } catch (e) {
+                        console.error("Chyba při mazání hráče: ", e);
+                        showMessage("Chyba při mazání hráče.");
+                    }
+                }
+            });
+        };
+
+        // Spustí inicializaci Firebase po načtení DOM
+        document.addEventListener('DOMContentLoaded', initializeFirebase);
+    </script>
+</body>
+</html>
